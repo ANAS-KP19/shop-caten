@@ -21,13 +21,15 @@ import {
   Zap,
 } from "lucide-react";
 import { useOrderList } from "@/context/OrderListContext";
-import { buildWhatsAppUrl, KHOBAR_DAMMAM_DISTRICTS, STORE_CONFIG } from "@/lib/constants";
+import { buildWhatsAppUrl, KHOBAR_DAMMAM_DISTRICTS } from "@/lib/constants";
+import { useStoreData } from "@/context/StoreDataContext";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 
 type CityOption = "Al Khobar" | "Dammam";
 type PaymentPreference = "Cash on Delivery" | "Mada Card on Delivery";
 
 export default function WhatsAppOrderPage() {
+  const { config } = useStoreData();
   const {
     selectedItems,
     totalUniqueItems,
@@ -126,7 +128,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
     }
     if (!meetsMinimumOrder) {
       setFormError(
-        `Minimum order is SAR ${STORE_CONFIG.minOrderAmount}. Please add SAR ${remainingForMinimum.toFixed(
+        `Minimum order is ${config.currency} ${config.minOrderAmount}. Please add ${config.currency} ${remainingForMinimum.toFixed(
           2
         )} more in items.`
       );
@@ -146,7 +148,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
     }
 
     setFormError(null);
-    const url = buildWhatsAppUrl(formattedMessage);
+    const url = buildWhatsAppUrl(formattedMessage, config.whatsappNumber);
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -176,7 +178,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
             <p className="text-sm text-on-surface-variant mt-2">
               Enter your name, contact number, and Al Khobar or Dammam delivery address. Submitting
               will generate your itemized order request and open WhatsApp to send directly to{" "}
-              <strong className="text-on-surface">{STORE_CONFIG.whatsappDisplay}</strong>.
+              <strong className="text-on-surface">{config.whatsappDisplay}</strong>.
             </p>
           </div>
 
@@ -225,7 +227,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
               <h2 className="text-sm font-extrabold">
                 {selectedItems.length === 0
                   ? "Your selected items list is empty"
-                  : `Minimum order is SAR ${STORE_CONFIG.minOrderAmount}.00 (Current: SAR ${estimatedSubtotal.toFixed(
+                  : `Minimum order is ${config.currency} ${config.minOrderAmount}.00 (Current: ${config.currency} ${estimatedSubtotal.toFixed(
                       2
                     )})`}
               </h2>
@@ -453,7 +455,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-on-surface-variant font-semibold">
-                    Minimum Order (SAR {STORE_CONFIG.minOrderAmount})
+                    Minimum Order ({config.currency} {config.minOrderAmount})
                   </span>
                   {meetsMinimumOrder ? (
                     <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-bold text-[11px]">
@@ -489,7 +491,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
 
               <p className="text-center text-[11px] font-semibold text-on-surface-variant flex items-center justify-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-secondary" />
-                Opens WhatsApp directly to {STORE_CONFIG.whatsappDisplay} • No online payment or
+                Opens WhatsApp directly to {config.whatsappDisplay} • No online payment or
                 login
               </p>
             </form>
@@ -514,7 +516,7 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#25D366]" />
                   </div>
                   <span className="text-[11px] text-emerald-100">
-                    {STORE_CONFIG.whatsappDisplay} • Online
+                    {config.whatsappDisplay} • Online
                   </span>
                 </div>
               </div>
@@ -568,12 +570,12 @@ _Please reply to confirm stock availability and delivery time in ${city}._`;
               <p>
                 Call or WhatsApp{" "}
                 <a
-                  href={`tel:+${STORE_CONFIG.whatsappNumber}`}
+                  href={`tel:+${config.whatsappNumber}`}
                   className="text-primary font-bold hover:underline"
                 >
-                  {STORE_CONFIG.whatsappDisplay}
+                  {config.whatsappDisplay}
                 </a>{" "}
-                daily ({STORE_CONFIG.hours}).
+                  daily ({config.hours}).
               </p>
             </div>
           </div>

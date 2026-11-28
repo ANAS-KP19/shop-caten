@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import {
@@ -14,14 +16,15 @@ import {
   Warehouse,
   Zap,
 } from "lucide-react";
-import { CATEGORIES, HERO_BANNER_IMAGE, PRODUCTS } from "@/data/products";
-import { STORE_CONFIG } from "@/lib/constants";
+import { CATEGORIES, HERO_BANNER_IMAGE } from "@/data/products";
+import { useStoreData } from "@/context/StoreDataContext";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductImage } from "@/components/ProductImage";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 
 export default function HomePage() {
-  const featuredProducts = PRODUCTS.filter((p) => p.isFeatured || p.isBestseller).slice(0, 8);
+  const { products, config } = useStoreData();
+  const featuredProducts = products.filter((p) => p.isFeatured || p.isBestseller).slice(0, 8);
 
   return (
     <div className="flex flex-col w-full">
@@ -98,14 +101,14 @@ export default function HomePage() {
               </span>
               <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-1.5">
                 <Truck className="w-3.5 h-3.5" />
-                Same-Day Delivery • Al Khobar &amp; Dammam • Min. SAR {STORE_CONFIG.minOrderAmount}
+                Same-Day Delivery • Al Khobar &amp; Dammam • Min. {config.currency} {config.minOrderAmount}
               </span>
             </div>
 
             {/* Headline & Brands */}
             <div className="relative z-10 max-w-3xl">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                {STORE_CONFIG.tagline}
+                {config.tagline}
               </h1>
               <p className="text-sm sm:text-base text-surface-container-high mt-3 max-w-2xl leading-relaxed">
                 Everything your kitchen misses — Datu Puti, Silver Swan, Lucky Me!, Mama Sita&apos;s,
@@ -138,13 +141,13 @@ export default function HomePage() {
                   <span>Browse Full Catalog</span>
                 </Link>
                 <a
-                  href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
+                  href={`https://wa.me/${config.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white text-secondary text-sm font-bold shadow-sm hover:bg-secondary-container transition-all"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
-                  <span>Chat on WhatsApp ({STORE_CONFIG.whatsappDisplay})</span>
+                  <span>Chat on WhatsApp ({config.whatsappDisplay})</span>
                 </a>
               </div>
             </div>
@@ -256,9 +259,9 @@ export default function HomePage() {
                   Serving our Kabayan community across <strong>Al Khobar</strong> (Thuqbah,
                   Shamalia, Rakah, Ulaya, Corniche) and <strong>Dammam</strong> (Al Adamah, Al
                   Jalawiyah, Al Faisaliyah, Al Danah). Minimum order is{" "}
-                  <strong className="text-primary">SAR {STORE_CONFIG.minOrderAmount}</strong>, with{" "}
+                  <strong className="text-primary">{config.currency} {config.minOrderAmount}</strong>, with{" "}
                   <strong className="text-secondary">
-                    FREE delivery on orders SAR {STORE_CONFIG.freeDeliveryThreshold}+
+                    FREE delivery on orders {config.currency} {config.freeDeliveryThreshold}+
                   </strong>
                   .
                 </p>
@@ -321,7 +324,7 @@ export default function HomePage() {
                           Enter Name, Phone &amp; Address
                         </h4>
                         <p className="text-xs text-on-surface-variant">
-                          Review your estimated total (min. SAR {STORE_CONFIG.minOrderAmount}) and
+                          Review your estimated total (min. {config.currency} {config.minOrderAmount}) and
                           fill in your Khobar or Dammam address.
                         </p>
                       </div>
@@ -336,7 +339,7 @@ export default function HomePage() {
                         </h4>
                         <p className="text-xs text-on-surface-variant">
                           Your complete itemized list opens in WhatsApp ready to send to{" "}
-                          {STORE_CONFIG.whatsappDisplay}.
+                          {config.whatsappDisplay}.
                         </p>
                       </div>
                     </div>
@@ -361,7 +364,7 @@ export default function HomePage() {
       {/* STORE LOCATIONS */}
       <section className="w-full px-4 sm:px-6 lg:px-8 pb-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-          {STORE_CONFIG.branches.map((branch, idx) => (
+          {config.branches.map((branch, idx) => (
             <div
               key={branch.name}
               className="bg-surface-container-lowest p-6 rounded-2xl shadow-sm flex items-start gap-4 border border-surface-container-high/50"

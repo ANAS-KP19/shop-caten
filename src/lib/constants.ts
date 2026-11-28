@@ -1,4 +1,24 @@
-export const STORE_CONFIG = {
+export type StoreBranch = {
+  name: string;
+  address: string;
+  note: string;
+  hours: string;
+};
+
+export type StoreConfig = {
+  name: string;
+  tagline: string;
+  whatsappNumber: string;
+  whatsappDisplay: string;
+  currency: string;
+  minOrderAmount: number;
+  freeDeliveryThreshold: number;
+  deliveryAreas: string[];
+  hours: string;
+  branches: StoreBranch[];
+};
+
+export const STORE_CONFIG: StoreConfig = {
   name: "PINAS SUPERMARKET",
   tagline: "Lasa ng Tahanan, Diretso sa Pinto Mo.",
   whatsappNumber: "966550602950",
@@ -6,7 +26,7 @@ export const STORE_CONFIG = {
   currency: "SAR",
   minOrderAmount: 100,
   freeDeliveryThreshold: 200,
-  deliveryAreas: ["Al Khobar", "Dammam"] as const,
+  deliveryAreas: ["Al Khobar", "Dammam"],
   hours: "8:00 AM - 11:30 PM (Daily)",
   branches: [
     {
@@ -22,7 +42,7 @@ export const STORE_CONFIG = {
       hours: "Open 8AM - 11:30PM",
     },
   ],
-} as const;
+};
 
 export const KHOBAR_DAMMAM_DISTRICTS = [
   { city: "Al Khobar", label: "Al Thuqbah (Street 10 / 15 / 20)", value: "Thuqbah, St. 10" },
@@ -38,6 +58,6 @@ export const KHOBAR_DAMMAM_DISTRICTS = [
   { city: "Dammam", label: "Dammam - Al Danah / Al Mazruiyah", value: "Dammam - Al Danah" },
 ] as const;
 
-export function buildWhatsAppUrl(message: string): string {
-  return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppUrl(message: string, whatsappNumber = STORE_CONFIG.whatsappNumber): string {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

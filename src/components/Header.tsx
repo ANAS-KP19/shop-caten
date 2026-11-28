@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MapPin, Search, ShoppingBasket, Truck, X } from "lucide-react";
 import { useOrderList } from "@/context/OrderListContext";
-import { STORE_CONFIG } from "@/lib/constants";
+import { useStoreData } from "@/context/StoreDataContext";
 import { PinasLogo, WhatsAppIcon } from "./BrandIcons";
 
 function HeaderSearchInput({ onSubmitted }: { onSubmitted?: () => void }) {
@@ -51,6 +51,7 @@ function HeaderSearchInput({ onSubmitted }: { onSubmitted?: () => void }) {
 export function Header() {
   const pathname = usePathname();
   const { totalUniqueItems, estimatedSubtotal, hasHydrated } = useOrderList();
+  const { config } = useStoreData();
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const navLinks = [
@@ -67,7 +68,7 @@ export function Header() {
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 text-xs font-bold">
           <Truck className="w-4 h-4 shrink-0 text-brand-yellow" />
           <span>
-            Daily delivery to Al Khobar &amp; Dammam • Min. order SAR {STORE_CONFIG.minOrderAmount} • No
+            Daily delivery to Al Khobar &amp; Dammam • Min. order {config.currency} {config.minOrderAmount} • No
             card or login needed, order via WhatsApp!
           </span>
         </div>
@@ -79,7 +80,7 @@ export function Header() {
           <PinasLogo className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 shadow-sm rounded-xl" />
           <div className="flex flex-col">
             <span className="text-base sm:text-lg font-extrabold text-primary leading-tight tracking-tight group-hover:text-primary-container transition-colors">
-              PINAS SUPERMARKET
+              {config.name}
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] sm:text-[11px] font-bold w-fit">
               <MapPin className="w-3 h-3 shrink-0" />
@@ -102,13 +103,13 @@ export function Header() {
         {/* Right Actions */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <a
-            href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
+            href={`https://wa.me/${config.whatsappNumber}`}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-secondary text-on-secondary text-xs font-bold hover:bg-secondary-fixed-dim hover:text-on-secondary-fixed transition-colors shadow-xs"
           >
             <WhatsAppIcon className="w-4 h-4" />
-            <span>WhatsApp: {STORE_CONFIG.whatsappDisplay}</span>
+            <span>WhatsApp: {config.whatsappDisplay}</span>
           </a>
 
           <Link

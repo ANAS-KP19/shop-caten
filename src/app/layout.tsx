@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { OrderListProvider } from "@/context/OrderListContext";
+import { StoreDataProvider } from "@/context/StoreDataContext";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { FloatingOrderDock } from "@/components/FloatingOrderDock";
@@ -19,12 +20,14 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col font-sans bg-surface text-on-surface">
-        <OrderListProvider>
-          <Header />
-          <main className="flex-1 w-full pb-24">{children}</main>
-          <FloatingOrderDock />
-          <Footer />
-        </OrderListProvider>
+        <StoreDataProvider>
+          <OrderListProvider>
+            <Header />
+            <main className="flex-1 w-full pb-24">{children}</main>
+            <FloatingOrderDock />
+            <Footer />
+          </OrderListProvider>
+        </StoreDataProvider>
       </body>
     </html>
   );

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ListChecks, ShoppingBag } from "lucide-react";
 import { useOrderList } from "@/context/OrderListContext";
-import { STORE_CONFIG } from "@/lib/constants";
+import { useStoreData } from "@/context/StoreDataContext";
 import { WhatsAppIcon } from "./BrandIcons";
 
 export function FloatingOrderDock() {
@@ -18,6 +18,7 @@ export function FloatingOrderDock() {
     remainingForMinimum,
     hasHydrated,
   } = useOrderList();
+  const { config } = useStoreData();
 
   // Hide dock on the WhatsApp order page itself or before hydration or when nothing is selected
   if (!hasHydrated || pathname === "/whatsapp-order" || totalUniqueItems === 0) {
@@ -43,15 +44,15 @@ export function FloatingOrderDock() {
                 {totalUniqueItems} {totalUniqueItems === 1 ? "item" : "items"} selected
               </span>
               <span className="text-sm sm:text-base font-extrabold text-primary">
-                (Est. SAR {estimatedSubtotal.toFixed(2)})
+                (Est. {config.currency} {estimatedSubtotal.toFixed(2)})
               </span>
               {meetsMinimumOrder ? (
                 <span className="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[10px] font-extrabold">
-                  Min. SAR {STORE_CONFIG.minOrderAmount} Met ✓
+                  Min. {config.currency} {config.minOrderAmount} Met ✓
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-extrabold">
-                  Add SAR {remainingForMinimum.toFixed(2)} for min. order
+                  Add {config.currency} {remainingForMinimum.toFixed(2)} for min. order
                 </span>
               )}
             </div>

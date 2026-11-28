@@ -21,11 +21,12 @@ import {
   Truck,
 } from "lucide-react";
 import { useOrderList } from "@/context/OrderListContext";
-import { STORE_CONFIG } from "@/lib/constants";
+import { useStoreData } from "@/context/StoreDataContext";
 import { ProductImage } from "@/components/ProductImage";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 
 export default function SelectedItemsPage() {
+  const { config } = useStoreData();
   const {
     selectedItems,
     totalUniqueItems,
@@ -44,7 +45,7 @@ export default function SelectedItemsPage() {
 
   const deliveryPercent = Math.min(
     100,
-    Math.max(0, Math.round((estimatedSubtotal / STORE_CONFIG.freeDeliveryThreshold) * 100))
+    Math.max(0, Math.round((estimatedSubtotal / config.freeDeliveryThreshold) * 100))
   );
 
   return (
@@ -80,7 +81,7 @@ export default function SelectedItemsPage() {
               Minimum Order
             </span>
             <span className="text-sm font-extrabold text-on-surface">
-              SAR {STORE_CONFIG.minOrderAmount}.00
+              {config.currency} {config.minOrderAmount}.00
             </span>
           </div>
         </div>
@@ -327,7 +328,7 @@ export default function SelectedItemsPage() {
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-secondary-container text-on-secondary-container">
                   <CheckCircle2 className="w-5 h-5 text-secondary shrink-0" />
                   <span className="text-xs font-bold">
-                    Minimum order requirement met (Min. SAR {STORE_CONFIG.minOrderAmount})
+                    Minimum order requirement met (Min. {config.currency} {config.minOrderAmount})
                   </span>
                 </div>
               ) : (
@@ -336,7 +337,7 @@ export default function SelectedItemsPage() {
                   <div className="flex flex-col gap-1">
                     <span className="text-xs font-bold">
                       Add SAR {remainingForMinimum.toFixed(2)} more to reach the SAR{" "}
-                      {STORE_CONFIG.minOrderAmount} minimum order.
+                      {config.minOrderAmount} minimum order.
                     </span>
                     <Link href="/catalog" className="text-xs underline font-extrabold">
                       Browse more groceries →
@@ -349,7 +350,7 @@ export default function SelectedItemsPage() {
               <div className="flex flex-col gap-1.5 pt-2">
                 <div className="flex justify-between text-xs">
                   <span className="text-on-surface-variant">
-                    Free Delivery (SAR {STORE_CONFIG.freeDeliveryThreshold}+)
+                    Free Delivery ({config.currency} {config.freeDeliveryThreshold}+)
                   </span>
                   <span className="text-secondary font-bold">
                     {freeDeliveryRemaining === 0
@@ -399,7 +400,7 @@ export default function SelectedItemsPage() {
                   href="/whatsapp-order"
                   className="w-full py-3.5 px-5 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-between text-xs font-bold hover:bg-surface-container-highest transition-all"
                 >
-                  <span>Preview WhatsApp Order Form (Min. SAR {STORE_CONFIG.minOrderAmount})</span>
+                  <span>Preview WhatsApp Order Form (Min. {config.currency} {config.minOrderAmount})</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

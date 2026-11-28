@@ -1,8 +1,8 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
-import { PRODUCTS, Product } from "@/data/products";
-import { STORE_CONFIG } from "@/lib/constants";
+import { Product } from "@/data/products";
+import { useStoreData } from "@/context/StoreDataContext";
 
 export interface SelectedLineItem {
   product: Product;
@@ -32,7 +32,6 @@ interface OrderListContextValue {
 
 const STORAGE_KEY = "pinas_supermarket_selected_items_v1";
 const STORE_EVENT = "pinas-order-list-changed";
-const VALID_PRODUCT_IDS = new Set(PRODUCTS.map((p) => p.id));
 
 const OrderListContext = createContext<OrderListContextValue | null>(null);
 
@@ -61,13 +60,14 @@ function subscribeHydration() {
   return () => {};
 }
 
-function parseQuantities(raw: string): Record<string, number> {
+function parseQuantities(raw: string, products: Product[]): Record<string, number> {
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     if (!parsed || typeof parsed !== "object") return {};
+    const validProductIds = new Set(products.map((product) => product.id));
     const valid: Record<string, number> = {};
     for (const [id, qty] of Object.entries(parsed)) {
-      if (VALID_PRODUCT_IDS.has(id) && typeof qty === "number" && qty > 0) {
+      if (validProductIds.has(id) && typeof qty === "number" && qty > 0) {
         valid[id] = Math.floor(qty);
       }
     }
@@ -87,6 +87,7 @@ function writeQuantities(next: Record<string, number>) {
 }
 
 export function OrderListProvider({ children }: { children: React.ReactNode }) {
+  const { products, config } = useStoreData();
   const rawSnapshot = useSyncExternalStore(subscribeStore, getClientSnapshot, getServerSnapshot);
   const hasHydrated = useSyncExternalStore(
     subscribeHydration,
@@ -94,11 +95,11 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
     () => false
   );
 
-  const quantities = useMemo(() => parseQuantities(rawSnapshot), [rawSnapshot]);
+  const quantities = useMemo(() => parseQuantities(rawSnapshot, products), [products, rawSnapshot]);
 
   const setQuantity = useCallback(
     (productId: string, qty: number) => {
-      const current = parseQuantities(getClientSnapshot());
+      const current = parseQuantities(getClientSnapshot(), products);
       const cleanQty = Math.max(0, Math.floor(qty));
       if (cleanQty === 0) {
         if (!(productId in current)) return;
@@ -109,16 +110,16 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
       }
       writeQuantities({ ...current, [productId]: cleanQty });
     },
-    []
+    [products]
   );
 
   const addItem = useCallback((productId: string) => {
-    const current = parseQuantities(getClientSnapshot());
+    const current = parseQuantities(getClientSnapshot(), products);
     writeQuantities({
       ...current,
       [productId]: (current[productId] || 0) + 1,
     });
-  }, []);
+  }, [products]);
 
   const increment = useCallback(
     (productId: string) => {
@@ -128,7 +129,7 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
   );
 
   const decrement = useCallback((productId: string) => {
-    const current = parseQuantities(getClientSnapshot());
+    const current = parseQuantities(getClientSnapshot(), products);
     const qty = current[productId] || 0;
     if (qty <= 1) {
       if (!(productId in current)) return;
@@ -138,7 +139,7 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     writeQuantities({ ...current, [productId]: qty - 1 });
-  }, []);
+  }, [products]);
 
   const removeItem = useCallback(
     (productId: string) => {
@@ -162,7 +163,7 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const selectedItems = useMemo<SelectedLineItem[]>(() => {
-    return PRODUCTS.filter((p) => (quantities[p.id] || 0) > 0).map((product) => {
+    return products.filter((p) => (quantities[p.id] || 0) > 0).map((product) => {
       const quantity = quantities[product.id];
       return {
         product,
@@ -170,7 +171,7 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
         lineTotal: Number((product.price * quantity).toFixed(2)),
       };
     });
-  }, [quantities]);
+  }, [products, quantities]);
 
   const totalUniqueItems = selectedItems.length;
   const totalPackages = useMemo(
@@ -182,12 +183,12 @@ export function OrderListProvider({ children }: { children: React.ReactNode }) {
     [selectedItems]
   );
 
-  const meetsMinimumOrder = estimatedSubtotal >= STORE_CONFIG.minOrderAmount;
+  const meetsMinimumOrder = estimatedSubtotal >= config.minOrderAmount;
   const remainingForMinimum = Number(
-    Math.max(0, STORE_CONFIG.minOrderAmount - estimatedSubtotal).toFixed(2)
+    Math.max(0, config.minOrderAmount - estimatedSubtotal).toFixed(2)
   );
   const freeDeliveryRemaining = Number(
-    Math.max(0, STORE_CONFIG.freeDeliveryThreshold - estimatedSubtotal).toFixed(2)
+    Math.max(0, config.freeDeliveryThreshold - estimatedSubtotal).toFixed(2)
   );
 
   const value: OrderListContextValue = {

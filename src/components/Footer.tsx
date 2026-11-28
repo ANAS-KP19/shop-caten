@@ -1,10 +1,14 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Clock, MapPin, ShieldCheck } from "lucide-react";
-import { STORE_CONFIG } from "@/lib/constants";
+import { useStoreData } from "@/context/StoreDataContext";
 import { PinasLogo, WhatsAppIcon } from "./BrandIcons";
 
 export function Footer() {
+  const { config } = useStoreData();
+
   return (
     <footer className="w-full bg-surface-container-low text-on-surface border-t border-surface-container-high/60 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -13,7 +17,7 @@ export function Footer() {
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
               <PinasLogo className="h-9 w-9 rounded-lg" />
-              <span className="text-base font-extrabold text-primary">PINAS SUPERMARKET</span>
+              <span className="text-base font-extrabold text-primary">{config.name}</span>
             </div>
             <p className="text-xs text-on-surface-variant leading-relaxed">
               Your trusted Kabayan grocery catalog in the Eastern Province. Authentic Philippine
@@ -28,7 +32,7 @@ export function Footer() {
           {/* Store Locations */}
           <div className="flex flex-col gap-2.5">
             <span className="text-sm font-bold text-on-surface">Store Locations</span>
-            {STORE_CONFIG.branches.map((branch) => (
+            {config.branches.map((branch) => (
               <div key={branch.name} className="text-xs text-on-surface-variant flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <div>
@@ -44,10 +48,10 @@ export function Footer() {
             <span className="text-sm font-bold text-on-surface">Delivery &amp; Hours</span>
             <div className="flex items-center gap-2 text-xs text-on-surface-variant">
               <Clock className="w-4 h-4 text-secondary shrink-0" />
-              <span>Saturday – Friday: {STORE_CONFIG.hours}</span>
+              <span>Saturday – Friday: {config.hours}</span>
             </div>
             <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
-              Minimum order <strong className="text-on-surface">SAR {STORE_CONFIG.minOrderAmount}</strong>.
+              Minimum order <strong className="text-on-surface">{config.currency} {config.minOrderAmount}</strong>.
               Serving Al Khobar and Dammam with Cash or Mada swipe on delivery.
             </p>
           </div>
@@ -59,13 +63,13 @@ export function Footer() {
               Questions or custom grocery requests? Message our Al Khobar &amp; Dammam dispatch desk.
             </p>
             <a
-              href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
+              href={`https://wa.me/${config.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-secondary text-on-secondary text-sm font-bold hover:bg-secondary-fixed-dim hover:text-on-secondary-fixed transition-colors shadow-sm"
             >
               <WhatsAppIcon className="w-5 h-5" />
-              <span>{STORE_CONFIG.whatsappDisplay}</span>
+              <span>{config.whatsappDisplay}</span>
             </a>
             <span className="text-[11px] font-semibold text-on-surface-variant text-center">
               Tagalog &amp; English Support

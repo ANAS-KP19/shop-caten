@@ -64,3 +64,57 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.admin-primary-button,
+.admin-secondary-button,
+.admin-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.admin-primary-button {
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 0.7rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.admin-primary-button:hover {
+  background: var(--color-primary-container);
+}
+
+.admin-primary-button:active,
+.admin-secondary-button:active,
+.admin-icon-button:active {
+  transform: scale(0.98);
+}
+
+.admin-secondary-button {
+  border-radius: 9999px;
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.admin-secondary-button:hover {
+  background: var(--color-surface-container-high);
+}
+
+.admin-icon-button {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  color: var(--color-primary);
+}
+
+.admin-icon-button:hover {
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}

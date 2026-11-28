@@ -15,8 +15,8 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import { CATEGORIES, CategorySlug, PRODUCTS, TOP_BRANDS } from "@/data/products";
-import { STORE_CONFIG } from "@/lib/constants";
+import { CATEGORIES, CategorySlug, TOP_BRANDS } from "@/data/products";
+import { useStoreData } from "@/context/StoreDataContext";
 import { ProductCard } from "./ProductCard";
 import { WhatsAppIcon } from "./BrandIcons";
 
@@ -27,6 +27,7 @@ type SortOption = "popularity" | "price-asc" | "price-desc" | "name-asc";
 export function CatalogClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { products, config } = useStoreData();
 
   const rawCategory = searchParams.get("category");
   const selectedCategory: CategorySlug | "all" =
@@ -72,7 +73,7 @@ export function CatalogClient() {
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    const matches = PRODUCTS.filter((product) => {
+    const matches = products.filter((product) => {
       if (selectedCategory !== "all" && product.category !== selectedCategory) return false;
 
       if (q) {
@@ -100,7 +101,7 @@ export function CatalogClient() {
       if (sortBy === "name-asc") return a.name.localeCompare(b.name);
       return b.popularity - a.popularity;
     });
-  }, [selectedCategory, searchQuery, selectedBrands, priceRange, quickTab, sortBy]);
+  }, [products, selectedCategory, searchQuery, selectedBrands, priceRange, quickTab, sortBy]);
 
   const activeCategoryName =
     selectedCategory === "all"
@@ -195,12 +196,12 @@ export function CatalogClient() {
                           : "text-on-surface-variant"
                       }`}
                     >
-                      {PRODUCTS.length}
+                      {products.length}
                     </span>
                   </button>
                 </li>
                 {CATEGORIES.map((cat) => {
-                  const count = PRODUCTS.filter((p) => p.category === cat.slug).length;
+                  const count = products.filter((p) => p.category === cat.slug).length;
                   const active = selectedCategory === cat.slug;
                   return (
                     <li key={cat.slug}>
@@ -244,7 +245,7 @@ export function CatalogClient() {
               </div>
               <div className="flex flex-col gap-2 text-xs sm:text-sm">
                 {TOP_BRANDS.map((brand) => {
-                  const count = PRODUCTS.filter((p) => p.brand === brand).length;
+                  const count = products.filter((p) => p.brand === brand).length;
                   return (
                     <label
                       key={brand}
@@ -302,7 +303,7 @@ export function CatalogClient() {
                 we can check our shelves for you!
               </p>
               <a
-                href={`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+                href={`https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(
                   "Mabuhay PINAS Supermarket! I'm looking for a specific Philippine grocery item:"
                 )}`}
                 target="_blank"
@@ -414,7 +415,7 @@ export function CatalogClient() {
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-container-low text-xs">
                 <div className="flex items-center gap-3">
                   <span className="font-bold text-on-surface">
-                    Showing {filteredProducts.length} of {PRODUCTS.length} items
+                    Showing {filteredProducts.length} of {products.length} items
                   </span>
                   {hasActiveFilters && (
                     <button
@@ -428,7 +429,7 @@ export function CatalogClient() {
                 </div>
                 <span className="flex items-center gap-1 text-secondary font-bold">
                   <CheckCircle2 className="w-4 h-4" />
-                  Stocked in Al Khobar &amp; Dammam • Min. order SAR {STORE_CONFIG.minOrderAmount}
+                  Stocked in Al Khobar &amp; Dammam • Min. order {config.currency} {config.minOrderAmount}
                 </span>
               </div>
             </div>
@@ -453,7 +454,7 @@ export function CatalogClient() {
                   onClick={resetAllFilters}
                   className="mt-2 px-5 py-2.5 rounded-full bg-primary text-on-primary text-xs font-bold hover:bg-primary-container transition-colors cursor-pointer"
                 >
-                  Show All {PRODUCTS.length} Products
+                  Show All {products.length} Products
                 </button>
               </div>
             )}
